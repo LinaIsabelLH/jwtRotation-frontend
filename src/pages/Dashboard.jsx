@@ -1,15 +1,18 @@
 import { useState } from "react";
 import api from "../api";
 import { jwtDecode } from "jwt-decode";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 
 function Dashboard() {
+  const navigate = useNavigate();
   // Au chargement de la page, on récupère les infos du user depuis le JWT (email, account_tier…)
   const token = sessionStorage.getItem("access");
+  if (token === null) {
+    return <Navigate to="/login" />;
+  }
   const user = jwtDecode(token);
 
   const [message, setMessage] = useState(""); //Stockage du msg res.data.message pour l'afficher
-  const navigate = useNavigate();
 
   // Les boutons utilisent axios, logique dans api.js
   const callApi = async (url) => {
@@ -27,7 +30,7 @@ function Dashboard() {
       await api.post(
         "auth/logout/",
         {},
-        { withCredentials: true } //Permet d'envoyer le refresh token gardé
+        { withCredentials: true }, //Permet d'envoyer le refresh token gardé
       );
     } catch (err) {
       console.log(err.response?.data || "Erreur logout");
