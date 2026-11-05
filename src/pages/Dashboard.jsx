@@ -5,14 +5,16 @@ import { Navigate, useNavigate } from "react-router-dom";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const [message, setMessage] = useState(""); //Stockage du msg res.data.message pour l'afficher
+
   // Au chargement de la page, on récupère les infos du user depuis le JWT (email, account_tier…)
   const token = sessionStorage.getItem("access");
-  if (token === null) {
-    return <Navigate to="/login" />;
-  }
-  const user = jwtDecode(token);
 
-  const [message, setMessage] = useState(""); //Stockage du msg res.data.message pour l'afficher
+  if (token === null) {
+    return <Navigate to="/login" replace/>;
+  }
+
+  const user = jwtDecode(token);
 
   // Les boutons utilisent axios, logique dans api.js
   const callApi = async (url) => {
